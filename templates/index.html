@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Blog</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            line-height: 1.6;
+        }
+        h1 {
+            color: #333;
+            border-bottom: 2px solid #333;
+            padding-bottom: 10px;
+        }
+        .article-list {
+            list-style: none;
+            padding: 0;
+        }
+        .article-item {
+            margin-bottom: 20px;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        .article-title {
+            font-size: 1.2em;
+            margin: 0 0 5px 0;
+        }
+        .article-title a {
+            text-decoration: none;
+            color: #0066cc;
+        }
+        .article-title a:hover {
+            text-decoration: underline;
+        }
+        .article-date {
+            color: #666;
+            font-size: 0.9em;
+        }
+        .article-description {
+            color: #777;
+            font-size: 0.95em;
+            margin-top: 8px;
+            font-style: italic;
+        }
+        .no-articles {
+            text-align: center;
+            color: #666;
+            font-style: italic;
+            margin: 40px 0;
+        }
+        .pagination {
+            margin: 30px 0;
+            text-align: center;
+            border-top: 1px solid #eee;
+            padding-top: 20px;
+        }
+        .pagination button {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            color: #0066cc;
+            padding: 8px 12px;
+            margin: 0 2px;
+            cursor: pointer;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        .pagination button:hover:not(:disabled) {
+            background: #e9ecef;
+        }
+        .pagination button.active {
+            background: #0066cc;
+            color: white;
+            border-color: #0066cc;
+        }
+        .pagination button:disabled {
+            background: #f8f9fa;
+            color: #6c757d;
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+        .pagination-info {
+            margin: 10px 0;
+            color: #666;
+            font-size: 0.9em;
+        }
+    </style>
+</head>
+<body>
+    <h1>My Blog</h1>
+    
+    {% if articles %}
+        <div class="pagination-info" id="pagination-info"></div>
+        
+        <ul class="article-list" id="article-list">
+        {% for article in articles %}
+            <li class="article-item" data-article-index="{{ loop.index0 }}">
+                <h2 class="article-title">
+                    <a href="/article/{{ article.filename }}">{{ article.title }}</a>
+                </h2>
+                <div class="article-date">{{ article.date }}</div>
+                {% if article.description %}
+                <div class="article-description">{{ article.description }}</div>
+                {% endif %}
+            </li>
+        {% endfor %}
+        </ul>
+        
+        <div class="pagination" id="pagination-controls"></div>
+        
+        <script>
+            class SimplePagination {
+                constructor(itemsPerPage = 50) {
+                    this.itemsPerPage = itemsPerPage;
+                    this.currentPage = 1;
+                    this.totalItems = document.querySelectorAll('.article-item').length;
+                    this.totalPages = Math.ceil(this.totalItems / this.itemsPerPage);
+                    
+                    this.init();
+                }
+                
+                init() {
+                    this.updateDisplay();
+                    this.renderPaginationControls();
+                }
+                
+                showPage(page) {
+                    if (page < 1 || page > this.totalPages) return;
+                    
+                    this.currentPage = page;
+                    
+                    // Hide all articles
+                    document.querySelectorAll('.article-item').forEach(item => {
+                        item.style.display = 'none';
+                    });
+                    
+                    // Show articles for current page
+                    const startIndex = (page - 1) * this.itemsPerPage;
+                    const endIndex = Math.min(startIndex + this.itemsPerPage, this.totalItems);
+                    
+                    for (let i = startIndex; i < endIndex; i++) {
+                        const item = document.querySelector(`[data-article-index="${i}"]`);
+                        if (item) {
+                            item.style.display = 'block';
+                        }
+                    }
+                    
+                    this.updateDisplay();
+                    this.renderPaginationControls();
+                    
+                    // Scroll to top
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                }
+                
+                updateDisplay() {
+                    const startItem = (this.currentPage - 1) * this.itemsPerPage + 1;
+                    const endItem = Math.min(this.currentPage * this.itemsPerPage, this.totalItems);
+                    
+                    document.getElementById('pagination-info').textContent = 
+                        `Showing ${startItem}-${endItem} of ${this.totalItems} articles`;
+                }
+                
+                renderPaginationControls() {
+                    const container = document.getElementById('pagination-controls');
+                    container.innerHTML = '';
+                    
+                    if (this.totalPages <= 1) return;
+                    
+                    // Previous button
+                    const prevBtn = this.createButton('‹ Previous', () => this.showPage(this.currentPage - 1));
+                    prevBtn.disabled = this.currentPage === 1;
+                    container.appendChild(prevBtn);
+                    
+                    // Page numbers
+                    const maxVisiblePages = 7;
+                    let startPage = Math.max(1, this.currentPage - Math.floor(maxVisiblePages / 2));
+                    let endPage = Math.min(this.totalPages, startPage + maxVisiblePages - 1);
+                    
+                    // Adjust start if we're near the end
+                    if (endPage - startPage < maxVisiblePages - 1) {
+                        startPage = Math.max(1, endPage - maxVisiblePages + 1);
+                    }
+                    
+                    // First page and ellipsis
+                    if (startPage > 1) {
+                        container.appendChild(this.createButton('1', () => this.showPage(1)));
+                        if (startPage > 2) {
+                            const ellipsis = document.createElement('span');
+                            ellipsis.textContent = '...';
+                            ellipsis.style.padding = '8px 4px';
+                            ellipsis.style.color = '#666';
+                            container.appendChild(ellipsis);
+                        }
+                    }
+                    
+                    // Page numbers
+                    for (let i = startPage; i <= endPage; i++) {
+                        const btn = this.createButton(i.toString(), () => this.showPage(i));
+                        if (i === this.currentPage) {
+                            btn.classList.add('active');
+                        }
+                        container.appendChild(btn);
+                    }
+                    
+                    // Last page and ellipsis
+                    if (endPage < this.totalPages) {
+                        if (endPage < this.totalPages - 1) {
+                            const ellipsis = document.createElement('span');
+                            ellipsis.textContent = '...';
+                            ellipsis.style.padding = '8px 4px';
+                            ellipsis.style.color = '#666';
+                            container.appendChild(ellipsis);
+                        }
+                        container.appendChild(this.createButton(this.totalPages.toString(), () => this.showPage(this.totalPages)));
+                    }
+                    
+                    // Next button
+                    const nextBtn = this.createButton('Next ›', () => this.showPage(this.currentPage + 1));
+                    nextBtn.disabled = this.currentPage === this.totalPages;
+                    container.appendChild(nextBtn);
+                }
+                
+                createButton(text, onClick) {
+                    const button = document.createElement('button');
+                    button.textContent = text;
+                    button.onclick = onClick;
+                    return button;
+                }
+            }
+            
+            // Initialize pagination when page loads
+            document.addEventListener('DOMContentLoaded', () => {
+                new SimplePagination(5); // Using 5 for testing, change back to 50 in production
+            });
+        </script>
+    {% else %}
+        <div class="no-articles">
+            <p>No articles found. Add some .md files to the articles directory!</p>
+        </div>
+    {% endif %}
+</body>
+</html>

@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ article.title }} - My Blog</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            line-height: 1.6;
+        }
+        .back-link {
+            margin-bottom: 20px;
+        }
+        .back-link a {
+            text-decoration: none;
+            color: #0066cc;
+            font-size: 0.9em;
+        }
+        .back-link a:hover {
+            text-decoration: underline;
+        }
+        .article-content {
+            margin: 20px 0;
+        }
+        .article-content h1,
+        .article-content h2,
+        .article-content h3 {
+            color: #333;
+        }
+        .article-content h1 {
+            border-bottom: 2px solid #333;
+            padding-bottom: 10px;
+        }
+        .article-content h2 {
+            border-bottom: 1px solid #ddd;
+            padding-bottom: 5px;
+        }
+        .article-content pre {
+            background-color: #f8f8f8;
+            border: 1px solid #e7e7e7;
+            border-radius: 4px;
+            padding: 12px;
+            margin: 15px 0;
+            overflow-x: auto;
+            font-family: 'Courier New', Consolas, monospace;
+            line-height: 1.4;
+        }
+        .article-content pre code {
+            background: none !important;
+            padding: 0 !important;
+            border: none !important;
+            font-size: 0.9em;
+        }
+        .article-content code {
+            background-color: #f0f0f0;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: 'Courier New', Consolas, monospace;
+            font-size: 0.9em;
+            border: 1px solid #e0e0e0;
+        }
+        /* Code highlighting classes */
+        .article-content .codehilite {
+            background-color: #f8f8f8;
+            border: 1px solid #e7e7e7;
+            border-radius: 4px;
+            padding: 12px;
+            margin: 15px 0;
+            overflow-x: auto;
+        }
+        .article-content .codehilite pre {
+            background: none;
+            border: none;
+            padding: 0;
+            margin: 0;
+        }
+        .article-content blockquote {
+            border-left: 4px solid #ddd;
+            margin: 0;
+            padding-left: 20px;
+            color: #666;
+        }
+        .article-meta {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+            color: #666;
+            font-size: 0.9em;
+        }
+    </style>
+</head>
+<body>
+    <div class="back-link">
+        <a href="/">← Back to Blog</a>
+    </div>
+    
+    <article class="article-content">
+        {{ article.content | safe }}
+        <div class="article-meta">
+            <small>Published: {{ article.date }}</small>
+        </div>
+    </article>
+    
+    <div class="back-link">
+        <a href="/">← Back to Blog</a>
+    </div>
+</body>
+</html>
